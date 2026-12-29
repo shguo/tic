@@ -5,6 +5,12 @@
 
 ## [Unreleased]
 
+## [1.3.15] - 2026-12-29
+
+### 定制版（shguo/tic）
+
+- 修复：较新 macOS 下钉住日历弹窗后点击其他应用，主日历与「后续提醒」节假日列表消失，且取消钉住后点击窗外无法收起窗口的问题
+
 ## [1.3.14] - 2026-11-17
 
 ### 定制版（shguo/tic）
@@ -248,7 +254,8 @@
 - 登录时自动启动
 - macOS 应用图标
 
-[Unreleased]: https://github.com/shguo/tic/compare/v1.3.14...HEAD
+[Unreleased]: https://github.com/shguo/tic/compare/v1.3.15...HEAD
+[1.3.15]: https://github.com/shguo/tic/compare/v1.3.14...v1.3.15
 [1.3.14]: https://github.com/shguo/tic/compare/v1.3.13...v1.3.14
 [1.3.13]: https://github.com/shguo/tic/compare/v1.3.12...v1.3.13
 [1.3.12]: https://github.com/shguo/tic/compare/v1.3.11...v1.3.12
