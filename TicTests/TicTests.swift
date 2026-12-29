@@ -485,6 +485,68 @@ final class TicTests: XCTestCase {
         XCTAssertTrue(calendar.isDate(reset.selectedDate, inSameDayAs: today))
     }
 
+    // MARK: - 弹窗钉住（会话拦截规则）
+
+    @MainActor
+    func testPinnedPopoverBlocksOutsideDismissalReasons() {
+        for reason in ["global mouse down", "background tap", "client requested cancel", nil] {
+            XCTAssertTrue(
+                MenuBarPopoverPin.shouldBlockSessionCancel(
+                    isPinned: true,
+                    isPopoverVisible: true,
+                    isEndingFromStatusItem: false,
+                    reason: reason,
+                    isUserCloseEvent: false
+                ),
+                "钉住且可见时应拦下 \(reason ?? "nil")"
+            )
+        }
+    }
+
+    @MainActor
+    func testPinnedPopoverAllowsExplicitCloseAndUnpinnedDismissal() {
+        // 取消钉住后立即放行
+        XCTAssertFalse(MenuBarPopoverPin.shouldBlockSessionCancel(
+            isPinned: false,
+            isPopoverVisible: true,
+            isEndingFromStatusItem: false,
+            reason: "global mouse down",
+            isUserCloseEvent: false
+        ))
+        // 弹窗不可见时不拦
+        XCTAssertFalse(MenuBarPopoverPin.shouldBlockSessionCancel(
+            isPinned: true,
+            isPopoverVisible: false,
+            isEndingFromStatusItem: false,
+            reason: "global mouse down",
+            isUserCloseEvent: false
+        ))
+        // 点击状态栏图标主动结束会话时放行
+        XCTAssertFalse(MenuBarPopoverPin.shouldBlockSessionCancel(
+            isPinned: true,
+            isPopoverVisible: true,
+            isEndingFromStatusItem: true,
+            reason: "client requested cancel",
+            isUserCloseEvent: false
+        ))
+        // 按 Esc 或点击状态栏窗口时放行
+        XCTAssertFalse(MenuBarPopoverPin.shouldBlockSessionCancel(
+            isPinned: true,
+            isPopoverVisible: true,
+            isEndingFromStatusItem: false,
+            reason: "client requested cancel",
+            isUserCloseEvent: true
+        ))
+        // dealloc 永不拦截
+        XCTAssertFalse(MenuBarPopoverPin.shouldBlockSessionCancel(
+            isPinned: true,
+            isPopoverVisible: true,
+            isEndingFromStatusItem: false,
+            reason: "dealloc",
+            isUserCloseEvent: false
+        ))
+    }
+
     /// 系统时区当地中午，避免 `DateFormatter`（默认系统时区）在 UTC CI 上跨日。
     private func middayDate(_ year: Int, _ month: Int, _ day: Int) -> Date {
         var calendar = Calendar(identifier: .gregorian)
